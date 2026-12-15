@@ -44,9 +44,9 @@ export const NAV_COLLECTIONS: NavCollection[] = [
 
 /** Homepage / editorial imagery. Kept separate from product images. */
 export const EDITORIAL = {
-  hero: '1488161628813-04466f872be2',
+  hero: '1495603889488-42d1d66e5523',
   heroAlt: '1559582798-678dfc71ccd8',
-  heroMobile: '1772678667325-e1d0978d4083',
+  heroMobile: '1495603889488-42d1d66e5523',
   festive: '1759906766080-82b785c61f51',
   street: '1523205565295-f8e91625443b',
   formal: '1780337092951-7d7fc330db71',

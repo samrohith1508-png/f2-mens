@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { Footer } from '../components/layout/Footer'
-import { AnnouncementBar, Header } from '../components/layout/Header'
+import { Header } from '../components/layout/Header'
 import { MobileTabBar } from '../components/layout/MobileTabBar'
 
 export function ScrollToTop() {
@@ -18,7 +18,7 @@ export function StoreLayout() {
   return (
     <div className="flex min-h-screen flex-col">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-gold focus:p-3">Skip to content</a>
-      <AnnouncementBar />
+      {/* announcement moved into header */}
       <Header />
       <main id="main" key={pathname} className="flex-1 animate-fade-in pb-16 md:pb-0">
         <Outlet />

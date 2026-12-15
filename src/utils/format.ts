@@ -1,3 +1,4 @@
+import { twMerge } from 'tailwind-merge'
 const inr = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 })
 
 /** ₹1,23,456 (Indian digit grouping) */
@@ -34,6 +35,7 @@ export function initials(name: string): string {
     .join('')
 }
 
+/** Join class names; later Tailwind utilities override conflicting earlier ones. */
 export function cn(...parts: (string | false | null | undefined)[]): string {
-  return parts.filter(Boolean).join(' ')
+  return twMerge(parts.filter(Boolean).join(' '))
 }

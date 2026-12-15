@@ -1,4 +1,4 @@
-import { Heart, Menu, Search, ShoppingBag, User, X, ChevronRight, Package, LayoutDashboard } from 'lucide-react'
+import { Heart, Menu, Search, ShoppingBag, User, X, ChevronRight, Package, LayoutDashboard, MapPin } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { CATEGORIES, NAV_COLLECTIONS } from '../../data/categories'
@@ -43,43 +43,51 @@ export function Header() {
     return () => window.removeEventListener('scroll', on)
   }, [])
 
-  const iconBtn = 'relative flex flex-col items-center gap-0.5 text-[10px] font-semibold tracking-wider text-ink uppercase transition-colors hover:text-gold-dark'
+  const iconBtn = 'relative flex items-end gap-1.5 rounded-md border border-transparent px-2 py-1.5 text-paper transition-colors hover:border-paper/40'
 
   return (
-    <header className={cn('sticky top-0 z-40 bg-paper/95 backdrop-blur transition-shadow', scrolled && 'shadow-[0_1px_0_#e7e5e0,0_8px_24px_-12px_rgba(0,0,0,0.12)]')}>
-      <div className="container-x flex h-16 items-center gap-4 md:h-20 md:gap-8">
-        <button className="-ml-1 p-1 lg:hidden" onClick={() => setMenu(true)} aria-label="Open menu"><Menu className="size-6" /></button>
-        <Logo />
-        <SearchBox className="mx-auto hidden w-full max-w-xl md:block" />
-        <nav className="ml-auto flex items-center gap-5 md:gap-7" aria-label="Account">
-          <button className={cn(iconBtn, 'md:hidden')} onClick={() => setSearch((s) => !s)} aria-label="Search">
-            {search ? <X className="size-[22px]" /> : <Search className="size-[22px]" />}
-          </button>
-          <Link to={user ? '/account' : '/login'} className={cn(iconBtn, 'max-md:hidden')}>
-            <User className="size-[22px]" /><span>{user ? user.name.split(' ')[0] : 'Login'}</span>
+    <header className={cn('sticky top-0 z-40 transition-shadow', scrolled && 'shadow-[0_8px_24px_-12px_rgba(0,0,0,0.35)]')}>
+      <div className="bg-ink text-paper">
+        <div className="container-x flex h-16 items-center gap-2 md:h-[68px] md:gap-4">
+          <button className="-ml-1 p-1 lg:hidden" onClick={() => setMenu(true)} aria-label="Open menu"><Menu className="size-6" /></button>
+          <Logo light className="shrink-0 rounded-md border border-transparent px-1.5 py-1 hover:border-paper/40" />
+          <Link to="/contact" className={cn(iconBtn, 'hidden items-center xl:flex')}>
+            <MapPin className="size-5 text-gold" />
+            <span className="leading-tight"><span className="block text-[11px] text-paper/70">Delivering across India</span><span className="block text-[13px] font-bold">From Palladam, TN</span></span>
           </Link>
-          <Link to="/wishlist" className={cn(iconBtn, 'max-sm:hidden')} aria-label={`Wishlist, ${wish.length} items`}>
-            <span className="relative"><Heart className="size-[22px]" /><CountBadge n={wish.length} /></span><span className="max-md:hidden">Wishlist</span>
-          </Link>
-          <Link to="/cart" className={iconBtn} aria-label={`Bag, ${count} items`}>
-            <span className="relative"><ShoppingBag className="size-[22px]" /><CountBadge n={count} /></span><span className="max-md:hidden">Bag</span>
-          </Link>
-        </nav>
+          <SearchBox className="mx-auto hidden w-full max-w-3xl md:block" />
+          <nav className="ml-auto flex items-center gap-1 md:gap-2" aria-label="Account">
+            <button className={cn(iconBtn, 'md:hidden')} onClick={() => setSearch((s) => !s)} aria-label="Search">
+              {search ? <X className="size-[22px]" /> : <Search className="size-[22px]" />}
+            </button>
+            <Link to={user ? '/account' : '/login'} className={cn(iconBtn, 'max-md:hidden')}>
+              <span className="leading-tight"><span className="block text-[11px] text-paper/70">Hello, {user ? user.name.split(' ')[0] : 'sign in'}</span><span className="block text-[13px] font-bold">Account & Orders</span></span>
+            </Link>
+            <Link to="/wishlist" className={cn(iconBtn, 'max-sm:hidden')} aria-label={`Wishlist, ${wish.length} items`}>
+              <span className="relative"><Heart className="size-[22px]" /><CountBadge n={wish.length} /></span><span className="text-[13px] font-bold max-lg:hidden">Wishlist</span>
+            </Link>
+            <Link to="/cart" className={iconBtn} aria-label={`Bag, ${count} items`}>
+              <span className="relative"><ShoppingBag className="size-[26px]" /><CountBadge n={count} /></span><span className="text-[13px] font-bold max-md:hidden">Bag</span>
+            </Link>
+          </nav>
+        </div>
+        {search && <div className="container-x animate-fade-in pb-3 md:hidden"><SearchBox autoFocus onDone={() => setSearch(false)} /></div>}
       </div>
-      {search && <div className="container-x animate-fade-in pb-3 md:hidden"><SearchBox autoFocus onDone={() => setSearch(false)} /></div>}
-      <nav className="hidden border-t border-line lg:block" aria-label="Main">
-        <div className="container-x no-scrollbar flex items-center justify-center gap-8 overflow-x-auto">
+      <nav className="bg-[#232323] text-paper" aria-label="Main">
+        <div className="container-x no-scrollbar flex items-center gap-1 overflow-x-auto">
+          <button onClick={() => setMenu(true)} className="flex shrink-0 items-center gap-1.5 rounded-md border border-transparent px-2 py-2 text-[13px] font-bold hover:border-paper/40"><Menu className="size-4" /> All</button>
           {NAV_COLLECTIONS.map((c) => (
             <NavLink
               key={c.slug}
               to={`/shop/${c.slug}`}
               className={({ isActive }) => cn(
-                'relative py-3.5 text-[12px] font-semibold tracking-[0.16em] whitespace-nowrap uppercase transition-colors hover:text-gold-dark',
-                c.slug === 'offers' && 'text-danger',
-                isActive && 'after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-gold',
+                'shrink-0 rounded-md border border-transparent px-2.5 py-2 text-[13px] font-medium whitespace-nowrap transition-colors hover:border-paper/40',
+                c.slug === 'offers' && 'font-bold text-gold',
+                isActive && 'border-gold/70',
               )}
             >{c.label}</NavLink>
           ))}
+          <Link to="/track" className="ml-auto hidden shrink-0 items-center gap-1.5 px-2.5 py-2 text-[13px] font-medium text-paper/85 hover:text-paper lg:flex"><Package className="size-4" /> Track order</Link>
         </div>
       </nav>
 

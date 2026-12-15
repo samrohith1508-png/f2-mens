@@ -41,9 +41,9 @@ export function SearchBox({ className, autoFocus = false, onDone }: { className?
           if (active >= 0 && suggestions[active]) go(`/product/${suggestions[active].id}`)
           else submit()
         }}
-        className="flex items-center border border-line bg-mist transition-colors focus-within:border-ink focus-within:bg-paper"
+        className="flex h-11 items-center overflow-hidden rounded-lg border-2 border-transparent bg-paper transition-colors focus-within:border-gold"
       >
-        <Search className="ml-3 size-4 shrink-0 text-muted" />
+        <span className="flex h-full items-center border-r border-line bg-mist px-3 text-xs font-medium text-ink/70 max-sm:hidden">All</span>
         <input
           value={q}
           autoFocus={autoFocus}
@@ -58,12 +58,13 @@ export function SearchBox({ className, autoFocus = false, onDone }: { className?
           aria-label="Search products"
           aria-autocomplete="list"
           aria-expanded={open}
-          className="w-full bg-transparent px-3 py-2.5 text-sm outline-none placeholder:text-muted"
+          className="h-full w-full bg-transparent px-3 text-sm text-ink outline-none placeholder:text-muted"
         />
         {q && <button type="button" onClick={() => setQ('')} aria-label="Clear search" className="mr-2 text-muted hover:text-ink"><X className="size-4" /></button>}
+        <button type="submit" aria-label="Search" className="flex h-full w-12 shrink-0 items-center justify-center bg-gold text-ink transition-colors hover:bg-gold-dark"><Search className="size-5" /></button>
       </form>
       {open && (
-        <div className="absolute inset-x-0 top-full z-50 mt-1 animate-fade-in border border-line bg-paper shadow-xl" role="listbox">
+        <div className="absolute inset-x-0 top-full z-50 mt-1 animate-fade-in overflow-hidden rounded-lg border border-line bg-paper text-ink shadow-xl" role="listbox">
           {q.trim().length < 2 ? (
             <div className="p-4">
               <p className="mb-3 flex items-center gap-1.5 text-[10px] font-bold tracking-[0.2em] text-muted uppercase"><TrendingUp className="size-3.5" /> Popular searches</p>

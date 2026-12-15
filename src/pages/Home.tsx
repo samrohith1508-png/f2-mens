@@ -13,7 +13,8 @@ import { useActiveProducts, useCoupons, useStoreSettings, useWhatsAppSettings } 
 import { isExpired } from '../services/coupon.service'
 import { productDiscount } from '../services/product.service'
 import { read, write } from '../services/storage'
-import { cn, formatINR, formatMobile } from '../utils/format'
+import { cn, discountPercent, formatINR, formatMobile } from '../utils/format'
+import type { CategorySlug } from '../types'
 import { img } from '../utils/image'
 import { isValidEmail } from '../utils/validation'
 
@@ -22,23 +23,57 @@ function Hero() {
     <section className="relative isolate overflow-hidden bg-ink text-paper">
       <picture>
         <source media="(max-width: 767px)" srcSet={img(EDITORIAL.heroMobile, 900)} />
-        <img src={img(EDITORIAL.hero, 2000)} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover object-[center_30%] opacity-70" fetchPriority="high" onError={(e) => { e.currentTarget.style.display = 'none' }} />
+        <img src={img(EDITORIAL.hero, 2000)} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover object-[78%_center] md:object-[center_30%]" fetchPriority="high" onError={(e) => { e.currentTarget.style.display = 'none' }} />
       </picture>
-      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-ink via-ink/60 to-transparent" />
-      <div className="container-x flex min-h-[78vh] flex-col justify-end py-16 md:min-h-[86vh] md:justify-center md:py-24">
+      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-ink via-ink/75 to-ink/10 max-md:bg-gradient-to-t max-md:via-ink/60" />
+      <div className="container-x flex min-h-[460px] flex-col justify-end pt-16 pb-12 md:min-h-[540px] md:justify-center md:pb-44">
         <div className="max-w-xl">
-          <p className="eyebrow mb-5 animate-fade-up">Winter–Festive Edit 2026 · Palladam</p>
-          <h1 className="h-display animate-fade-up text-[56px] leading-[0.95] [animation-delay:80ms] md:text-[96px]">
-            Redefine<br /><span className="text-gold italic">your style.</span>
+          <p className="mb-4 inline-flex animate-fade-up items-center gap-2 rounded-full bg-gold/15 px-3 py-1 text-[12px] font-semibold text-gold ring-1 ring-gold/40">Winter–Festive Edit 2026 · Palladam</p>
+          <h1 className="h-display animate-fade-up text-[48px] leading-[0.98] [animation-delay:80ms] md:text-[76px]">
+            Redefine <span className="text-gold italic">your style.</span>
           </h1>
-          <p className="mt-6 max-w-md animate-fade-up text-[15px] leading-relaxed text-paper/75 [animation-delay:160ms]">
-            Premium shirts, denim, tees and festive wear, tailored for the modern Indian man. Order in one tap on WhatsApp.
+          <p className="mt-5 max-w-md animate-fade-up text-[15px] leading-relaxed text-paper/80 [animation-delay:160ms]">
+            Premium shirts, denim, tees and festive wear for the modern Indian man. Up to 40% off, Cash on Delivery, and one-tap ordering on WhatsApp.
           </p>
-          <div className="mt-9 flex animate-fade-up flex-wrap gap-3 [animation-delay:240ms]">
-            <Link to="/shop/men" className="btn-gold">Shop now <ArrowRight className="size-4" /></Link>
-            <Link to="/shop/new-arrivals" className="btn border border-paper/60 text-paper hover:bg-paper hover:text-ink">New arrivals</Link>
+          <div className="mt-7 flex animate-fade-up flex-wrap gap-3 [animation-delay:240ms]">
+            <Link to="/shop/men" className="btn-gold px-8">Shop now <ArrowRight className="size-4" /></Link>
+            <Link to="/shop/offers" className="btn border border-paper/50 text-paper hover:bg-paper hover:text-ink">Today’s deals</Link>
           </div>
         </div>
+      </div>
+    </section>
+  )
+}
+
+function QuadCards() {
+  const products = useActiveProducts()
+  const cards: { title: string; cats: CategorySlug[]; to: string; link: string }[] = [
+    { title: 'Shirts for every occasion', cats: ['casual-shirts', 'formal-shirts'], to: '/shop/shirts', link: 'See all shirts' },
+    { title: 'Denim & trousers', cats: ['jeans', 'formal-trousers', 'casual-trousers'], to: '/shop/trousers', link: 'Shop bottoms' },
+    { title: 'Street-ready tees & hoodies', cats: ['oversized-tshirts', 'polo-tshirts', 'hoodies'], to: '/shop/casual-wear', link: 'Explore casual wear' },
+    { title: 'Festive & layering edit', cats: ['traditional-wear', 'jackets'], to: '/category/traditional-wear', link: 'See the festive edit' },
+  ]
+  return (
+    <section className="relative z-10 bg-mist pb-4 md:-mt-36 md:bg-transparent">
+      <div className="container-x grid gap-4 pt-4 sm:grid-cols-2 lg:grid-cols-4 md:pt-0">
+        {cards.map((c) => {
+          const picks = products.filter((p) => c.cats.includes(p.category)).sort((a, b) => b.popularity - a.popularity).slice(0, 4)
+          return (
+            <div key={c.title} className="flex flex-col rounded-xl bg-paper p-5 shadow-[0_4px_20px_rgba(0,0,0,0.08)]">
+              <h2 className="text-[19px] leading-snug font-bold">{c.title}</h2>
+              <div className="mt-3 grid flex-1 grid-cols-2 gap-3">
+                {picks.map((p) => (
+                  <Link key={p.id} to={`/product/${p.id}`} className="group">
+                    <ProductImage src={p.images[0]} alt={p.name} width={240} className="aspect-square rounded-md" imgClassName="transition-transform duration-500 group-hover:scale-105" />
+                    <span className="mt-1 block truncate text-[12px] text-ink/80">{p.name}</span>
+                    <span className="block text-[12px]"><b>{formatINR(p.price)}</b> <span className="text-danger">-{discountPercent(p.mrp, p.price)}%</span></span>
+                  </Link>
+                ))}
+              </div>
+              <Link to={c.to} className="mt-3 text-[13px] font-semibold text-gold-dark hover:underline">{c.link}</Link>
+            </div>
+          )
+        })}
       </div>
     </section>
   )
@@ -57,8 +92,8 @@ function TrustStrip() {
       <div className="container-x grid grid-cols-2 gap-y-6 py-7 md:grid-cols-4">
         {items.map(({ Icon, title, text }) => (
           <div key={title} className="flex items-center gap-3 md:justify-center">
-            <Icon className="size-6 shrink-0 text-gold" />
-            <div><p className="text-[12px] font-bold tracking-[0.12em] uppercase">{title}</p><p className="text-xs text-muted">{text}</p></div>
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-mist"><Icon className="size-5 text-gold-dark" /></span>
+            <div><p className="text-sm font-bold">{title}</p><p className="text-xs text-muted">{text}</p></div>
           </div>
         ))}
       </div>
@@ -237,6 +272,7 @@ export default function Home() {
   return (
     <>
       <Hero />
+      <QuadCards />
       <TrustStrip />
 
       <section className="container-x py-16 md:py-24">

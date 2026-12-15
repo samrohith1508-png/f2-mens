@@ -9,7 +9,7 @@ export function SectionHeading({ eyebrow, title, action, className, align = 'lef
     <div className={cn('mb-8 flex items-end justify-between gap-4 md:mb-10', align === 'center' && 'flex-col items-center text-center', className)}>
       <div>
         {eyebrow && <p className="eyebrow mb-2">{eyebrow}</p>}
-        <h2 className="h-display text-3xl leading-tight md:text-[44px]">{title}</h2>
+        <h2 className="text-2xl leading-tight font-bold md:text-[28px]">{title}</h2>
       </div>
       {action}
     </div>
@@ -31,7 +31,7 @@ export function Breadcrumbs({ items }: { items: { label: string; to?: string }[]
 
 export function Badge({ children, tone = 'dark', className }: { children: ReactNode; tone?: 'dark' | 'gold' | 'light' | 'red'; className?: string }) {
   const tones = { dark: 'bg-ink text-paper', gold: 'bg-gold text-ink', light: 'bg-paper/95 text-ink', red: 'bg-danger text-paper' }
-  return <span className={cn('inline-block px-2 py-1 text-[10px] font-bold tracking-[0.16em] uppercase', tones[tone], className)}>{children}</span>
+  return <span className={cn('inline-block rounded-sm px-2 py-0.5 text-[11px] font-bold', tones[tone], className)}>{children}</span>
 }
 
 export function DemoNotice({ children, className }: { children: ReactNode; className?: string }) {
@@ -104,9 +104,9 @@ export function Modal({ open, onClose, title, children, wide = false }: { open: 
   return createPortal(
     <div className="fixed inset-0 z-[95] flex items-end justify-center sm:items-center sm:p-6" role="dialog" aria-modal="true">
       <div className="absolute inset-0 animate-fade-in bg-ink/50" onClick={onClose} />
-      <div className={cn('relative max-h-[90vh] w-full animate-fade-up overflow-y-auto bg-paper shadow-2xl', wide ? 'sm:max-w-3xl' : 'sm:max-w-lg')}>
-        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-line bg-paper px-6 py-4">
-          <h3 className="h-display text-2xl">{title}</h3>
+      <div className={cn('relative max-h-[90vh] w-full animate-fade-up overflow-y-auto rounded-t-2xl bg-paper shadow-2xl sm:rounded-2xl', wide ? 'sm:max-w-3xl' : 'sm:max-w-lg')}>
+        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-line bg-mist px-6 py-3.5">
+          <h3 className="text-lg font-bold">{title}</h3>
           <button onClick={onClose} aria-label="Close" className="p-1 hover:text-gold"><X className="size-5" /></button>
         </div>
         <div className="p-6">{children}</div>

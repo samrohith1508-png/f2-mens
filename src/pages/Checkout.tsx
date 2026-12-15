@@ -1,9 +1,9 @@
-import { ArrowLeft, Banknote, Check, CreditCard, Lock, MapPin, ShoppingBag, Smartphone, User, Pencil } from 'lucide-react'
+import { ArrowLeft, Banknote, Check, CreditCard, Lock, MapPin, Plus, ShoppingBag, Smartphone, User } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { OrderSummary } from '../components/product/OrderSummary'
 import { WhatsAppIcon } from '../components/ui/Icons'
-import { DemoNotice, EmptyState, Field } from '../components/ui/Primitives'
+import { DemoNotice, EmptyState, Field, Modal } from '../components/ui/Primitives'
 import { ProductImage } from '../components/ui/ProductImage'
 import { useToast } from '../context/ToastContext'
 import { useCart, useCurrentUser, useWhatsAppSettings } from '../hooks/useStore'
@@ -33,19 +33,58 @@ const PAYMENTS: { id: PaymentMethod; title: string; text: string; Icon: typeof B
   { id: 'online', title: 'Online payment gateway', text: 'Cards / net banking via a secure payment link shared after confirmation.', Icon: CreditCard },
 ]
 
-function StepCard({ n, current, title, summary, onEdit, children }: { n: Step; current: Step; title: string; summary?: ReactNode; onEdit: () => void; children: ReactNode }) {
+function StepCard({ n, current, title, activeTitle, summary, onEdit, children }: { n: Step; current: Step; title: string; activeTitle?: string; summary?: ReactNode; onEdit: () => void; children: ReactNode }) {
   const done = current > n
   const active = current === n
   return (
-    <section className={cn('border bg-paper transition-colors', active ? 'border-ink' : 'border-line')}>
-      <header className="flex items-center gap-3 px-5 py-4">
-        <span className={cn('flex size-7 shrink-0 items-center justify-center text-xs font-bold', done ? 'bg-success text-paper' : active ? 'bg-ink text-paper' : 'bg-mist text-muted')}>{done ? <Check className="size-4" /> : n}</span>
-        <h2 className={cn('flex-1 text-sm font-bold tracking-[0.14em] uppercase', !active && !done && 'text-muted')}>{title}</h2>
-        {done && <button onClick={onEdit} className="inline-flex items-center gap-1 text-xs font-semibold text-gold-dark hover:underline"><Pencil className="size-3" /> Edit</button>}
+    <section className={cn('border-b border-line py-5 last:border-b-0', active && 'py-6')}>
+      <header className="flex items-start gap-4">
+        <span className={cn('w-6 shrink-0 text-lg font-bold', done ? 'text-success' : active ? 'text-gold-dark' : 'text-muted')}>{done ? <Check className="mt-1 size-5" /> : n}</span>
+        <div className="min-w-0 flex-1 sm:flex sm:gap-6">
+          <h2 className={cn('shrink-0 font-bold sm:w-48', active ? 'text-xl text-gold-dark' : 'text-lg', !active && !done && 'text-muted')}>{active ? activeTitle ?? title : title}</h2>
+          {done && summary && <div className="mt-1 flex-1 text-sm leading-relaxed text-ink/85 sm:mt-0.5">{summary}</div>}
+        </div>
+        {done && <button onClick={onEdit} className="text-sm font-medium text-gold-dark hover:underline">Change</button>}
       </header>
-      {done && summary && <div className="-mt-1 px-5 pb-4 pl-15 text-sm text-ink/80">{summary}</div>}
-      {active && <div className="animate-fade-in border-t border-line p-5">{children}</div>}
+      {active && <div className="mt-4 animate-fade-in sm:pl-10">{children}</div>}
     </section>
+  )
+}
+
+const PIN_STATES: [RegExp, string][] = [
+  [/^(60|61|62|63|64)/, 'Tamil Nadu'], [/^(67|68|69)/, 'Kerala'], [/^(56|57|58|59)/, 'Karnataka'],
+  [/^(50)/, 'Telangana'], [/^(51|52|53)/, 'Andhra Pradesh'], [/^(40|41|42|43|44)/, 'Maharashtra'], [/^(11)/, 'Delhi'], [/^(605)/, 'Puducherry'],
+]
+const stateFromPin = (pin: string) => (pin.length >= 3 ? PIN_STATES.find(([re]) => re.test(pin))?.[1] : undefined)
+
+function AddressForm({ address, errors, onChange, onSubmit, submitLabel, extra }: { address: Address; errors: Errors<Address>; onChange: (k: keyof Address, v: string) => void; onSubmit: () => void; submitLabel: string; extra?: ReactNode }) {
+  return (
+    <form noValidate onSubmit={(e) => { e.preventDefault(); onSubmit() }} className="grid max-w-xl gap-4">
+      <div className="flex items-center gap-3 rounded-lg border border-gold/40 bg-gold-soft/50 px-4 py-3 text-sm">
+        <MapPin className="size-5 shrink-0 text-gold-dark" />
+        <span><b>Save time.</b> Enter your pincode first and we’ll fill in the state for you.</span>
+      </div>
+      <Field label="Country/Region"><select className="input" disabled value="India"><option>India</option></select></Field>
+      <Field label="Pincode *" error={errors.pincode} hint="6 digits [0-9] PIN code">
+        <input inputMode="numeric" autoComplete="postal-code" maxLength={6} placeholder="6 digits [0-9] PIN code" value={address.pincode}
+          onChange={(e) => { const v = e.target.value.replace(/\D/g, '').slice(0, 6); onChange('pincode', v); const st = stateFromPin(v); if (st) onChange('state', st) }}
+          className={cn('input', errors.pincode && 'input-error')} />
+      </Field>
+      <Field label="Flat, House no., Building, Apartment *" error={errors.line1}><input autoComplete="address-line1" value={address.line1} onChange={(e) => onChange('line1', e.target.value)} className={cn('input', errors.line1 && 'input-error')} /></Field>
+      <Field label="Area, Street, Sector, Village *" error={errors.area}><input autoComplete="address-line2" value={address.area} onChange={(e) => onChange('area', e.target.value)} className={cn('input', errors.area && 'input-error')} /></Field>
+      <Field label="Landmark / delivery instructions (optional)"><input maxLength={200} value={address.instructions ?? ''} onChange={(e) => onChange('instructions', e.target.value)} placeholder="E.g. near bus stand, call before delivery" className="input" /></Field>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label="Town/City *" error={errors.city}><input autoComplete="address-level2" value={address.city} onChange={(e) => onChange('city', e.target.value)} className={cn('input', errors.city && 'input-error')} /></Field>
+        <Field label="State *" error={errors.state}>
+          <select value={address.state} onChange={(e) => onChange('state', e.target.value)} className={cn('input', errors.state && 'input-error')}>
+            <option value="">Choose a state</option>
+            {INDIAN_STATES.map((st) => <option key={st}>{st}</option>)}
+          </select>
+        </Field>
+      </div>
+      {extra}
+      <button className="btn-gold justify-self-start px-8">{submitLabel}</button>
+    </form>
   )
 }
 
@@ -66,6 +105,7 @@ export default function Checkout() {
   const [cErr, setCErr] = useState<Errors<CustomerDetails>>({})
   const [aErr, setAErr] = useState<Errors<Address>>({})
   const [submitting, setSubmitting] = useState(false)
+  const [addrModal, setAddrModal] = useState(false)
   const [formError, setFormError] = useState('')
 
   useEffect(() => {
@@ -121,73 +161,87 @@ export default function Checkout() {
     }
   }
 
-  return (
-    <div className="bg-mist">
-      <div className="container-x py-6 md:py-10">
-        <Link to="/cart" className="mb-4 inline-flex items-center gap-2 text-xs font-bold tracking-[0.16em] uppercase hover:text-gold-dark"><ArrowLeft className="size-4" /> Back to bag</Link>
-        <h1 className="h-display text-4xl md:text-5xl">Checkout</h1>
+  const stepAction: Record<Step, { label: string; run: () => void }> = {
+    1: { label: 'Use these details', run: next1 },
+    2: { label: 'Deliver to this address', run: next2 },
+    3: { label: 'Continue to payment', run: next3 },
+    4: { label: 'Place order on WhatsApp', run: placeOrder },
+  }
 
-        <ol className="my-6 grid grid-cols-4 gap-1" aria-label="Checkout progress">
-          {STEPS.map(({ n, label, Icon }) => (
-            <li key={n} className="flex flex-col items-center gap-1.5">
-              <span className={cn('h-1 w-full transition-colors', step >= n ? 'bg-gold' : 'bg-line')} />
-              <span className={cn('flex items-center gap-1.5 text-[10px] font-bold tracking-[0.14em] uppercase sm:text-[11px]', step >= n ? 'text-ink' : 'text-muted')}><Icon className="hidden size-3.5 sm:block" />{label}</span>
+  return (
+    <div className="bg-paper">
+      <div className="border-b border-line bg-mist">
+        <div className="container-x flex h-14 items-center justify-between">
+          <Link to="/cart" className="inline-flex items-center gap-1.5 text-sm font-medium hover:text-gold-dark"><ArrowLeft className="size-4" /> Back to bag</Link>
+          <h1 className="text-xl font-semibold md:text-2xl">Checkout <span className="font-normal text-muted">({breakdown.itemCount} {breakdown.itemCount === 1 ? 'item' : 'items'})</span></h1>
+          <span className="hidden items-center gap-1.5 text-xs text-muted sm:flex"><Lock className="size-3.5" /> Secure ordering</span>
+        </div>
+      </div>
+      <div className="container-x py-6 md:py-8">
+        <ol className="mb-4 grid grid-cols-4 gap-1 lg:hidden" aria-label="Checkout progress">
+          {STEPS.map(({ n, label }) => (
+            <li key={n} className="flex flex-col gap-1">
+              <span className={cn('h-1 w-full rounded-full transition-colors', step >= n ? 'bg-gold' : 'bg-line')} />
+              <span className={cn('text-[11px] font-semibold', step >= n ? 'text-ink' : 'text-muted')}>{label}</span>
             </li>
           ))}
         </ol>
 
-        <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
-          <div className="space-y-3">
-            {formError && <p className="border border-danger/30 bg-danger/5 p-3 text-sm text-danger" role="alert">{formError}</p>}
+        <div className="grid gap-8 lg:grid-cols-[1fr_340px]">
+          <div>
+            {formError && <p className="mb-3 rounded-lg border border-danger/30 bg-danger/5 p-3 text-sm text-danger" role="alert">{formError}</p>}
 
-            <StepCard n={1} current={step} title="Customer details" onEdit={() => setStep(1)} summary={<>{customer.name} · {formatMobile(customer.mobile)}{customer.email && ` · ${customer.email}`}</>}>
+            <StepCard n={1} current={step} title="Contact details" activeTitle="Who is this order for?" onEdit={() => setStep(1)} summary={<>{customer.name} · {formatMobile(customer.mobile)}{customer.email && ` · ${customer.email}`}</>}>
               {!user && <p className="mb-4 text-sm text-muted">Have an account? <Link to="/login?next=/checkout" className="font-semibold text-ink underline">Log in</Link> for faster checkout. Or continue as a guest.</p>}
               <form noValidate onSubmit={(e) => { e.preventDefault(); next1() }} className="grid gap-4 sm:grid-cols-2">
                 <Field label="Full name *" error={cErr.name} className="sm:col-span-2"><input autoComplete="name" value={customer.name} onChange={(e) => setC('name', e.target.value)} className={cn('input', cErr.name && 'input-error')} /></Field>
                 <Field label="Mobile number *" error={cErr.mobile} hint="Used for WhatsApp order updates">
-                  <div className="flex"><span className="flex items-center border border-r-0 border-line bg-mist px-3 text-sm text-muted">+91</span><input inputMode="numeric" autoComplete="tel-national" maxLength={10} value={customer.mobile} onChange={(e) => setC('mobile', e.target.value.replace(/\D/g, '').slice(0, 10))} className={cn('input', cErr.mobile && 'input-error')} /></div>
+                  <div className="flex"><span className="flex items-center rounded-l-lg border border-r-0 border-[#a6a6a6] bg-mist px-3 text-sm text-muted">+91</span><input inputMode="numeric" autoComplete="tel-national" maxLength={10} value={customer.mobile} onChange={(e) => setC('mobile', e.target.value.replace(/\D/g, '').slice(0, 10))} className={cn('input rounded-l-none', cErr.mobile && 'input-error')} /></div>
                 </Field>
                 <Field label="Email (optional)" error={cErr.email}><input type="email" autoComplete="email" value={customer.email ?? ''} onChange={(e) => setC('email', e.target.value)} className={cn('input', cErr.email && 'input-error')} /></Field>
-                <button className="btn-primary sm:col-span-2 sm:justify-self-start">Continue to address</button>
+                <button className="btn-gold px-8 sm:col-span-2 sm:justify-self-start">Use these details</button>
               </form>
             </StepCard>
 
-            <StepCard n={2} current={step} title="Delivery address" onEdit={() => setStep(2)} summary={<>{address.line1}, {address.area}, {address.city}, {address.state} – {address.pincode}</>}>
-              {user && user.addresses.length > 0 && (
-                <div className="mb-5 grid gap-2 sm:grid-cols-2">
-                  {user.addresses.map((a) => (
-                    <button key={a.id} type="button" onClick={() => { setAddress(a); setAErr({}) }} className={cn('border p-3 text-left text-sm', address.id === a.id ? 'border-ink bg-mist' : 'border-line hover:border-ink')}>
-                      <span className="text-[10px] font-bold tracking-widest uppercase">{a.label ?? 'Saved'}</span>
-                      <span className="mt-1 block text-ink/80">{a.line1}, {a.area}, {a.city} – {a.pincode}</span>
-                    </button>
-                  ))}
-                  <button type="button" onClick={() => setAddress(EMPTY_ADDRESS)} className="border border-dashed border-line p-3 text-sm font-semibold text-muted hover:border-ink">+ New address</button>
+            <StepCard n={2} current={step} title="Delivery address" activeTitle="Select a delivery address" onEdit={() => setStep(2)} summary={<><b>{customer.name}</b><br />{address.line1}, {address.area}<br />{address.city}, {address.state} {address.pincode}</>}>
+              {user && user.addresses.length > 0 ? (
+                <div className="rounded-xl border border-line">
+                  <p className="border-b border-line px-4 py-3 text-base font-bold">Your addresses ({user.addresses.length})</p>
+                  <div className="p-2" role="radiogroup" aria-label="Saved addresses">
+                    {user.addresses.map((a) => (
+                      <label key={a.id} className={cn('flex cursor-pointer gap-3 rounded-lg border p-3 text-sm', address.id === a.id ? 'border-gold bg-gold-soft/40' : 'border-transparent hover:bg-mist')}>
+                        <input type="radio" name="saved-address" checked={address.id === a.id} onChange={() => { setAddress(a); setAErr({}) }} className="mt-1 size-4 accent-gold-dark" />
+                        <span>
+                          <b>{customer.name || user.name}</b> <span className="text-ink/85">{a.line1}, {a.area}, {a.city}, {a.state}, {a.pincode}, India</span>
+                          <span className="block text-ink/85">Phone number: {formatMobile(customer.mobile || user.mobile)}</span>
+                          <span className="mt-0.5 block text-[13px] text-gold-dark"><button type="button" className="hover:underline" onClick={() => { setAddress(a); setAddrModal(true) }}>Edit address</button> | <button type="button" className="hover:underline" onClick={() => { setAddress(a); setAddrModal(true) }}>Add delivery instructions</button></span>
+                        </span>
+                      </label>
+                    ))}
+                    <button type="button" onClick={() => { setAddress(EMPTY_ADDRESS); setAErr({}); setAddrModal(true) }} className="flex w-full items-center gap-2 rounded-lg p-3 text-left text-sm font-medium text-gold-dark hover:bg-mist"><Plus className="size-4" /> Add a new delivery address</button>
+                  </div>
+                  <div className="border-t border-line bg-mist/60 px-4 py-3">
+                    <button onClick={next2} className="btn-gold px-8">Deliver to this address</button>
+                  </div>
                 </div>
+              ) : (
+                <AddressForm address={address} errors={aErr} onChange={setA} onSubmit={next2} submitLabel="Deliver to this address"
+                  extra={user && <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={saveAddr} onChange={(e) => setSaveAddr(e.target.checked)} className="size-4 accent-gold-dark" /> Save this address to my account</label>} />
               )}
-              <form noValidate onSubmit={(e) => { e.preventDefault(); next2() }} className="grid gap-4 sm:grid-cols-2">
-                <Field label="House no. / Street *" error={aErr.line1} className="sm:col-span-2"><input autoComplete="address-line1" value={address.line1} onChange={(e) => setA('line1', e.target.value)} className={cn('input', aErr.line1 && 'input-error')} /></Field>
-                <Field label="Area / Locality *" error={aErr.area}><input autoComplete="address-line2" value={address.area} onChange={(e) => setA('area', e.target.value)} className={cn('input', aErr.area && 'input-error')} /></Field>
-                <Field label="City *" error={aErr.city}><input autoComplete="address-level2" value={address.city} onChange={(e) => setA('city', e.target.value)} className={cn('input', aErr.city && 'input-error')} /></Field>
-                <Field label="State *" error={aErr.state}>
-                  <select value={address.state} onChange={(e) => setA('state', e.target.value)} className={cn('input', aErr.state && 'input-error')}>
-                    <option value="">Select state</option>
-                    {INDIAN_STATES.map((s) => <option key={s}>{s}</option>)}
-                  </select>
-                </Field>
-                <Field label="Pincode *" error={aErr.pincode}><input inputMode="numeric" autoComplete="postal-code" maxLength={6} value={address.pincode} onChange={(e) => setA('pincode', e.target.value.replace(/\D/g, '').slice(0, 6))} className={cn('input', aErr.pincode && 'input-error')} /></Field>
-                <Field label="Delivery instructions (optional)" className="sm:col-span-2"><textarea rows={2} maxLength={200} value={address.instructions ?? ''} onChange={(e) => setA('instructions', e.target.value)} placeholder="Landmark, preferred time, etc." className="input" /></Field>
-                {user && <label className="flex items-center gap-2 text-sm sm:col-span-2"><input type="checkbox" checked={saveAddr} onChange={(e) => setSaveAddr(e.target.checked)} className="size-4 accent-ink" /> Save this address to my account</label>}
-                <button className="btn-primary sm:col-span-2 sm:justify-self-start">Continue to summary</button>
-              </form>
+              <Modal open={addrModal} onClose={() => setAddrModal(false)} title="Enter a delivery address">
+                <AddressForm address={address} errors={aErr} onChange={setA} submitLabel="Use this address"
+                  onSubmit={() => { const e = validateAddress(address); setAErr(e); if (hasErrors(e)) return; if (user && !address.id) { saveAddress(user.id, { ...address, label: 'Home' }) } setAddrModal(false); setStep(3) }} />
+              </Modal>
             </StepCard>
 
-            <StepCard n={3} current={step} title="Order summary" onEdit={() => setStep(3)} summary={<>{breakdown.itemCount} items · {formatINR(breakdown.total)}</>}>
+            <StepCard n={3} current={step} title="Review items" activeTitle="Review items and delivery" onEdit={() => setStep(3)} summary={<>{breakdown.itemCount} items · {formatINR(breakdown.total)}</>}>
               <ul className="divide-y divide-line">
                 {items.map((i) => (
                   <li key={i.key} className="flex gap-3 py-3 first:pt-0">
-                    <ProductImage src={i.product.images[0]} alt={i.product.name} width={140} className="aspect-[3/4] w-16 shrink-0" />
+                    <ProductImage src={i.product.images[0]} alt={i.product.name} width={140} className="aspect-[3/4] w-16 shrink-0 rounded-md" />
                     <div className="flex-1 text-sm">
                       <p className="font-semibold">{i.product.name}</p>
+                      <p className="text-xs font-semibold text-success">Arriving in 2–7 days · Cash on Delivery available</p>
                       <p className="text-xs text-muted">Size: <b className="text-ink">{i.size}</b> · Colour: <b className="text-ink">{i.colour}</b> · Qty: <b className="text-ink">{i.quantity}</b></p>
                       {i.available < i.quantity && <p className="text-xs text-danger">Only {i.available} in stock</p>}
                     </div>
@@ -197,16 +251,16 @@ export default function Checkout() {
               </ul>
               <OrderSummary b={breakdown} compact className="mt-3 border-t border-line pt-3 lg:hidden" />
               <div className="mt-4 flex flex-wrap gap-3">
-                <button onClick={next3} className="btn-primary">Continue to payment</button>
+                <button onClick={next3} className="btn-gold px-8">Continue to payment</button>
                 <Link to="/cart" className="btn-outline">Edit bag</Link>
               </div>
             </StepCard>
 
-            <StepCard n={4} current={step} title="Payment method" onEdit={() => setStep(4)}>
+            <StepCard n={4} current={step} title="Payment method" activeTitle="Select a payment method" onEdit={() => setStep(4)}>
               <div className="grid gap-3" role="radiogroup" aria-label="Payment method">
                 {PAYMENTS.map(({ id, title, text, Icon }) => (
-                  <label key={id} className={cn('flex cursor-pointer items-start gap-4 border p-4 transition-colors', payment === id ? 'border-ink bg-mist' : 'border-line hover:border-ink')}>
-                    <input type="radio" name="payment" checked={payment === id} onChange={() => setPayment(id)} className="mt-1 size-4 accent-ink" />
+                  <label key={id} className={cn('flex cursor-pointer items-start gap-4 rounded-lg border p-4 transition-colors', payment === id ? 'border-gold bg-gold-soft/40' : 'border-line hover:bg-mist')}>
+                    <input type="radio" name="payment" checked={payment === id} onChange={() => setPayment(id)} className="mt-1 size-4 accent-gold-dark" />
                     <Icon className="mt-0.5 size-5 shrink-0 text-gold-dark" />
                     <span><span className="block text-sm font-semibold">{title}</span><span className="text-xs text-muted">{text}</span></span>
                   </label>
@@ -215,13 +269,13 @@ export default function Checkout() {
               <DemoNotice className="mt-4">No payment is collected on this website and no card details are requested. Payment is arranged with F2 MENS after they confirm your order on WhatsApp. A live payment gateway (e.g. Razorpay) can be connected later.</DemoNotice>
 
               <label className="mt-5 flex items-start gap-2.5 text-sm">
-                <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 size-4 accent-ink" />
+                <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 size-4 accent-gold-dark" />
                 <span>Send me order confirmation and delivery updates on WhatsApp at <b>{customer.mobile ? formatMobile(customer.mobile) : 'my mobile number'}</b>. <span className="text-muted">You can opt out anytime by replying STOP.</span></span>
               </label>
 
               <div className="mt-6 border-t border-line pt-6">
                 <div className="mb-4 flex items-baseline justify-between"><span className="text-sm text-muted">Amount payable ({PAYMENT_LABELS[payment]})</span><span className="text-2xl font-bold">{formatINR(breakdown.total)}</span></div>
-                <button onClick={placeOrder} disabled={submitting} className="btn-whatsapp w-full py-5 text-sm tracking-[0.12em] shadow-lg shadow-whatsapp/20">
+                <button onClick={placeOrder} disabled={submitting} className="btn-whatsapp w-full py-4 text-base shadow-lg shadow-whatsapp/20">
                   <WhatsAppIcon className="size-5" /> {submitting ? 'Saving your order…' : 'Confirm order on WhatsApp'}
                 </button>
                 <p className="mt-3 text-center text-xs leading-relaxed text-muted">
@@ -233,8 +287,12 @@ export default function Checkout() {
           </div>
 
           <aside className="hidden lg:block">
-            <div className="sticky top-32 border border-line bg-paper p-5">
-              <OrderSummary b={breakdown} />
+            <div className="sticky top-32 rounded-xl border border-line bg-paper p-5 shadow-[0_2px_10px_rgba(0,0,0,0.04)]">
+              <button onClick={stepAction[step].run} disabled={submitting} aria-label={`${stepAction[step].label} (order panel)`} className={cn('w-full', step === 4 ? 'btn-whatsapp' : 'btn-gold')}>
+                {step === 4 && <WhatsAppIcon className="size-4" />}{stepAction[step].label}
+              </button>
+              <p className="mt-2 border-b border-line pb-4 text-center text-xs text-muted">{step === 4 ? 'Your order is saved first, then WhatsApp opens with the details.' : 'You can review your order before it is placed.'}</p>
+              <div className="mt-4"><OrderSummary b={breakdown} /></div>
               <p className="mt-4 flex items-center gap-2 text-xs text-muted"><Lock className="size-3.5" /> Your details are only shared with F2 MENS to fulfil this order.</p>
             </div>
           </aside>
