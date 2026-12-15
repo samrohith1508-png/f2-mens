@@ -41,7 +41,7 @@ function StepCard({ n, current, title, activeTitle, summary, onEdit, children }:
       <header className="flex items-start gap-4">
         <span className={cn('w-6 shrink-0 text-lg font-bold', done ? 'text-success' : active ? 'text-gold-dark' : 'text-muted')}>{done ? <Check className="mt-1 size-5" /> : n}</span>
         <div className="min-w-0 flex-1 sm:flex sm:gap-6">
-          <h2 className={cn('shrink-0 font-bold sm:w-48', active ? 'text-xl text-gold-dark' : 'text-lg', !active && !done && 'text-muted')}>{active ? activeTitle ?? title : title}</h2>
+          <h2 className={cn('shrink-0 font-bold', active ? 'text-xl text-gold-dark' : 'text-lg sm:w-48', !active && !done && 'text-muted')}>{active ? activeTitle ?? title : title}</h2>
           {done && summary && <div className="mt-1 flex-1 text-sm leading-relaxed text-ink/85 sm:mt-0.5">{summary}</div>}
         </div>
         {done && <button onClick={onEdit} className="text-sm font-medium text-gold-dark hover:underline">Change</button>}

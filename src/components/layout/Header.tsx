@@ -43,7 +43,7 @@ export function Header() {
     return () => window.removeEventListener('scroll', on)
   }, [])
 
-  const iconBtn = 'relative flex items-end gap-1.5 rounded-md border border-transparent px-2 py-1.5 text-paper transition-colors hover:border-paper/40'
+  const iconBtn = 'relative flex items-end gap-1.5 whitespace-nowrap rounded-md border border-transparent px-2 py-1.5 text-paper transition-colors hover:border-paper/40'
 
   return (
     <header className={cn('sticky top-0 z-40 transition-shadow', scrolled && 'shadow-[0_8px_24px_-12px_rgba(0,0,0,0.35)]')}>
