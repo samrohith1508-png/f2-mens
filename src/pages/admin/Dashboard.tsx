@@ -54,7 +54,7 @@ export default function Dashboard() {
               <tbody className="divide-y divide-line">
                 {orders.slice(0, 7).map((o) => (
                   <tr key={o.id} className="hover:bg-mist/60">
-                    <td className="px-5 py-3"><Link to={`/admin/orders/${o.id}`} className="font-mono text-xs font-bold hover:text-gold-dark">{o.id}</Link><p className="text-[11px] text-muted">{formatDate(o.createdAt, true)}</p></td>
+                    <td className="px-5 py-3"><Link to={`/admin/orders/${o.id}`} className="font-mono text-xs font-bold whitespace-nowrap hover:text-gold-dark">{o.id}</Link><p className="text-[11px] whitespace-nowrap text-muted">{formatDate(o.createdAt, true)}</p></td>
                     <td className="px-3">{o.customer.name}<p className="text-[11px] text-muted">{o.address.city}</p></td>
                     <td className="px-3 font-semibold">{formatINR(o.pricing.total)}</td>
                     <td className="px-3"><StatusBadge status={o.status} short /></td>

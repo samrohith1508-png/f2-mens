@@ -40,13 +40,13 @@ export function AdminLayout() {
   )
 
   return (
-    <div className="min-h-screen bg-[#f3f3f1] lg:grid lg:grid-cols-[240px_1fr]">
-      <aside className="sticky top-0 hidden h-screen flex-col bg-ink lg:flex">
+    <div className="min-h-screen bg-[#f3f3f1] xl:grid xl:grid-cols-[240px_1fr]">
+      <aside className="sticky top-0 hidden h-screen flex-col bg-ink xl:flex">
         <div className="flex items-center gap-2 border-b border-paper/10 px-5 py-5"><Logo light to="/admin" /><span className="ml-auto rounded bg-gold/15 px-1.5 py-0.5 text-[9px] font-bold tracking-widest text-gold uppercase">Admin</span></div>
         {nav}
         <p className="mt-auto p-5 text-[11px] leading-relaxed text-paper/40">Demo admin · data stored in this browser. Production needs server-side auth & roles.</p>
       </aside>
-      <header className="sticky top-0 z-30 flex items-center gap-3 bg-ink px-4 py-3 lg:hidden">
+      <header className="sticky top-0 z-30 flex items-center gap-3 bg-ink px-4 py-3 xl:hidden">
         <button onClick={() => setOpen(true)} aria-label="Open admin menu" className="text-paper"><Menu className="size-6" /></button>
         <Logo light to="/admin" />
         <span className="ml-auto bg-gold/15 px-1.5 py-0.5 text-[9px] font-bold tracking-widest text-gold uppercase">Admin</span>

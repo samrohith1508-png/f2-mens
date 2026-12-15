@@ -58,7 +58,7 @@ export default function Orders() {
             <tbody className="divide-y divide-line">
               {list.map((o) => (
                 <tr key={o.id} className="hover:bg-mist/50">
-                  <td className="px-4 py-3"><Link to={`/admin/orders/${o.id}`} className="font-mono text-xs font-bold hover:text-gold-dark">{o.id}</Link><p className="text-[11px] text-muted">{formatDate(o.createdAt, true)}</p>{o.isDemo && <span className="text-[9px] font-bold tracking-wider text-gold-dark uppercase">Sample</span>}</td>
+                  <td className="px-4 py-3"><Link to={`/admin/orders/${o.id}`} className="font-mono text-xs font-bold whitespace-nowrap hover:text-gold-dark">{o.id}</Link><p className="text-[11px] whitespace-nowrap text-muted">{formatDate(o.createdAt, true)}</p>{o.isDemo && <span className="text-[9px] font-bold tracking-wider text-gold-dark uppercase">Sample</span>}</td>
                   <td className="px-3">{o.customer.name}<p className="text-[11px] text-muted">{formatMobile(o.customer.mobile)} · {o.address.city}</p></td>
                   <td className="px-3 text-xs">{o.pricing.itemCount} item{o.pricing.itemCount > 1 && 's'}<p className="max-w-48 truncate text-[11px] text-muted">{o.items.map((i) => i.name).join(', ')}</p></td>
                   <td className="px-3 font-semibold">{formatINR(o.pricing.total)}</td>
