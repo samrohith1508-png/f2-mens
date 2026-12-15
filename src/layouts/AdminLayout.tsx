@@ -1,3 +1,4 @@
+import { BackButton } from '../components/layout/BackButton'
 import { ExternalLink, LayoutDashboard, LogOut, Menu, MessageSquare, Package, Settings, ShoppingCart, TicketPercent, Users } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
@@ -53,7 +54,7 @@ export function AdminLayout() {
       <Drawer open={open} onClose={() => setOpen(false)} side="left" title="Admin">
         <div className="min-h-full bg-ink">{nav}</div>
       </Drawer>
-      <main key={loc.pathname} className="min-w-0 animate-fade-in p-4 md:p-8"><Outlet /></main>
+      <main key={loc.pathname} className="min-w-0 animate-fade-in p-4 md:p-8">{loc.pathname !== '/admin' && <BackButton fallback="/admin" className="mb-4" />}<Outlet /></main>
     </div>
   )
 }

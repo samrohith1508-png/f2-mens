@@ -3,6 +3,7 @@ import { Outlet, useLocation } from 'react-router-dom'
 import { Footer } from '../components/layout/Footer'
 import { Header } from '../components/layout/Header'
 import { MobileTabBar } from '../components/layout/MobileTabBar'
+import { BackButton } from '../components/layout/BackButton'
 
 export function ScrollToTop() {
   const { pathname } = useLocation()
@@ -21,6 +22,9 @@ export function StoreLayout() {
       {/* announcement moved into header */}
       <Header />
       <main id="main" key={pathname} className="flex-1 animate-fade-in pb-16 md:pb-0">
+        {pathname !== '/' && !pathname.startsWith('/checkout') && (
+          <div className="container-x pt-3"><BackButton /></div>
+        )}
         <Outlet />
       </main>
       <Footer />
