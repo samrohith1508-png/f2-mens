@@ -1,4 +1,4 @@
-import { ArrowLeft, Printer, RotateCw, Send } from 'lucide-react'
+import { Printer, RotateCw, Send } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { LogBadge, Panel, StatusBadge } from '../../components/admin/StatusBadge'
@@ -56,7 +56,6 @@ export default function OrderDetail() {
 
   return (
     <div className="max-w-6xl">
-      <Link to="/admin/orders" className="mb-4 inline-flex items-center gap-2 text-xs font-bold tracking-[0.16em] uppercase hover:text-gold-dark print:hidden"><ArrowLeft className="size-4" /> Orders</Link>
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="font-mono text-2xl font-bold md:text-3xl">{order.id}</h1>

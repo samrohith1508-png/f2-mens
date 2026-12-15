@@ -7,7 +7,7 @@ import { AdminPageHeader } from '../../layouts/AdminLayout'
 import { getCustomers } from '../../services/customer.service'
 import { STATUS_FLOW, STATUS_META } from '../../services/order.service'
 import { totalStock } from '../../services/product.service'
-import { formatDate, formatINR } from '../../utils/format'
+import { cn, formatDate, formatINR } from '../../utils/format'
 
 export default function Dashboard() {
   const orders = useOrders()
@@ -37,12 +37,12 @@ export default function Dashboard() {
         {stats.map(({ label, value, sub, Icon, alert, to }) => {
           const body = (
             <>
-              <div className="flex items-start justify-between"><p className="text-[10px] font-bold tracking-[0.16em] text-muted uppercase">{label}</p><Icon className={alert ? 'size-5 text-danger' : 'size-5 text-gold'} /></div>
+              <div className="flex items-start justify-between"><p className="text-[13px] font-semibold text-muted">{label}</p><span className={cn('flex size-9 items-center justify-center rounded-full', alert ? 'bg-danger/10 text-danger' : 'bg-gold-soft text-gold-dark')}><Icon className="size-[18px]" /></span></div>
               <p className="mt-3 text-2xl font-bold md:text-3xl">{value}</p>
               <p className="mt-1 text-xs text-muted">{sub}</p>
             </>
           )
-          return to ? <Link key={label} to={to} className="border border-line bg-paper p-4 transition-colors hover:border-ink md:p-5">{body}</Link> : <div key={label} className="border border-line bg-paper p-4 md:p-5">{body}</div>
+          return to ? <Link key={label} to={to} className="rounded-xl border border-line bg-paper p-4 shadow-[0_1px_3px_rgba(0,0,0,0.05)] transition-all hover:-translate-y-0.5 hover:shadow-md md:p-5">{body}</Link> : <div key={label} className="rounded-xl border border-line bg-paper p-4 shadow-[0_1px_3px_rgba(0,0,0,0.05)] md:p-5">{body}</div>
         })}
       </div>
 

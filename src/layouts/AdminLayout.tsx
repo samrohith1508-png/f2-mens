@@ -28,7 +28,7 @@ export function AdminLayout() {
   const nav = (
     <nav className="flex flex-col gap-1 p-3">
       {NAV.map(({ to, label, Icon, end }) => (
-        <NavLink key={to} to={to} end={end} onClick={() => setOpen(false)} className={({ isActive }) => cn('flex items-center gap-3 px-3 py-2.5 text-sm font-medium transition-colors', isActive ? 'bg-gold text-ink' : 'text-paper/70 hover:bg-paper/5 hover:text-paper')}>
+        <NavLink key={to} to={to} end={end} onClick={() => setOpen(false)} className={({ isActive }) => cn('flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors', isActive ? 'bg-gold text-ink' : 'text-paper/70 hover:bg-paper/5 hover:text-paper')}>
           <Icon className="size-4" />{label}
           {label === 'Orders' && pending > 0 && <span className="ml-auto rounded-full bg-danger px-2 py-0.5 text-[10px] font-bold text-paper">{pending}</span>}
         </NavLink>
@@ -40,9 +40,9 @@ export function AdminLayout() {
   )
 
   return (
-    <div className="min-h-screen bg-mist lg:grid lg:grid-cols-[240px_1fr]">
+    <div className="min-h-screen bg-[#f3f3f1] lg:grid lg:grid-cols-[240px_1fr]">
       <aside className="sticky top-0 hidden h-screen flex-col bg-ink lg:flex">
-        <div className="flex items-center gap-2 border-b border-paper/10 px-5 py-5"><Logo light to="/admin" /><span className="ml-auto bg-gold/15 px-1.5 py-0.5 text-[9px] font-bold tracking-widest text-gold uppercase">Admin</span></div>
+        <div className="flex items-center gap-2 border-b border-paper/10 px-5 py-5"><Logo light to="/admin" /><span className="ml-auto rounded bg-gold/15 px-1.5 py-0.5 text-[9px] font-bold tracking-widest text-gold uppercase">Admin</span></div>
         {nav}
         <p className="mt-auto p-5 text-[11px] leading-relaxed text-paper/40">Demo admin · data stored in this browser. Production needs server-side auth & roles.</p>
       </aside>
@@ -54,7 +54,7 @@ export function AdminLayout() {
       <Drawer open={open} onClose={() => setOpen(false)} side="left" title="Admin">
         <div className="min-h-full bg-ink">{nav}</div>
       </Drawer>
-      <main key={loc.pathname} className="min-w-0 animate-fade-in p-4 md:p-8">{loc.pathname !== '/admin' && <BackButton fallback="/admin" className="mb-4" />}<Outlet /></main>
+      <main key={loc.pathname} className="min-w-0 animate-fade-in p-4 md:p-8">{loc.pathname !== '/admin' && <BackButton fallback={loc.pathname.replace(/\/(edit|new)$/, '').replace(/\/[^/]+$/, '') || '/admin'} className="mb-4 print:hidden" />}<Outlet /></main>
     </div>
   )
 }
@@ -62,7 +62,7 @@ export function AdminLayout() {
 export function AdminPageHeader({ title, subtitle, actions }: { title: string; subtitle?: string; actions?: ReactNode }) {
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-      <div><h1 className="h-display text-3xl md:text-4xl">{title}</h1>{subtitle && <p className="mt-1 text-sm text-muted">{subtitle}</p>}</div>
+      <div><h1 className="text-2xl font-bold md:text-[28px]">{title}</h1>{subtitle && <p className="mt-1 text-sm text-muted">{subtitle}</p>}</div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </div>
   )

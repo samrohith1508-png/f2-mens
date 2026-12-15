@@ -1,4 +1,4 @@
-import { ArrowLeft, Search } from 'lucide-react'
+import { Search } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { Panel, StatusBadge } from '../../components/admin/StatusBadge'
@@ -58,10 +58,9 @@ export function CustomerDetail() {
   const avg = c.orders.length ? c.totalSpent / Math.max(1, c.orders.filter((o) => o.status !== 'cancelled').length) : 0
   return (
     <div className="max-w-5xl">
-      <Link to="/admin/customers" className="mb-4 inline-flex items-center gap-2 text-xs font-bold tracking-[0.16em] uppercase hover:text-gold-dark"><ArrowLeft className="size-4" /> Customers</Link>
       <div className="mb-6 flex flex-wrap items-center gap-4">
         <span className="flex size-16 items-center justify-center rounded-full bg-ink font-display text-2xl text-gold">{initials(c.name)}</span>
-        <div className="flex-1"><h1 className="h-display text-3xl">{c.name}</h1><p className="text-sm text-muted">{formatMobile(c.mobile)}{c.email && ` · ${c.email}`} · {c.registered ? 'Registered account' : 'Guest checkout'}</p></div>
+        <div className="flex-1"><h1 className="text-2xl font-bold">{c.name}</h1><p className="text-sm text-muted">{formatMobile(c.mobile)}{c.email && ` · ${c.email}`} · {c.registered ? 'Registered account' : 'Guest checkout'}</p></div>
         <a href={`https://wa.me/91${c.mobile}`} target="_blank" rel="noreferrer" className="btn-whatsapp px-4 py-2.5 text-[11px]"><WhatsAppIcon className="size-4" /> WhatsApp</a>
       </div>
       <div className="mb-6 grid grid-cols-3 gap-3">

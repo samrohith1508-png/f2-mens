@@ -1,4 +1,4 @@
-import { ArrowLeft, ImagePlus, Link2, Trash2, X, ChevronUp } from 'lucide-react'
+import { ImagePlus, Link2, Trash2, X, ChevronUp } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Panel } from '../../components/admin/StatusBadge'
@@ -91,9 +91,8 @@ export default function ProductForm() {
 
   return (
     <div className="max-w-5xl">
-      <Link to="/admin/products" className="mb-4 inline-flex items-center gap-2 text-xs font-bold tracking-[0.16em] uppercase hover:text-gold-dark"><ArrowLeft className="size-4" /> Products</Link>
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-        <h1 className="h-display text-3xl md:text-4xl">{isEdit ? `Edit: ${existing!.name}` : 'Add product'}</h1>
+        <h1 className="text-2xl font-bold md:text-[28px]">{isEdit ? `Edit: ${existing!.name}` : 'Add product'}</h1>
         <div className="flex gap-2"><Link to="/admin/products" className="btn-outline px-4 py-2.5 text-[11px]">Cancel</Link><button onClick={submit} disabled={busy} className="btn-primary px-4 py-2.5 text-[11px]">{isEdit ? 'Save changes' : 'Add product'}</button></div>
       </div>
 

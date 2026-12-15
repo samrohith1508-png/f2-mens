@@ -17,9 +17,9 @@ export default function AdminLogin() {
   if (isAdminLoggedIn()) return <Navigate to={next} replace />
   return (
     <div className="flex min-h-screen items-center justify-center bg-ink px-4">
-      <div className="w-full max-w-sm animate-fade-up bg-paper p-8">
+      <div className="w-full max-w-sm animate-fade-up rounded-2xl bg-paper p-8 shadow-2xl">
         <Logo />
-        <h1 className="h-display mt-6 text-3xl">Store admin</h1>
+        <h1 className="mt-6 text-2xl font-bold">Store admin</h1>
         <p className="mb-6 text-sm text-muted">Sign in to manage products, orders and WhatsApp.</p>
         <form noValidate className="space-y-4" onSubmit={(e) => {
           e.preventDefault()

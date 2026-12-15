@@ -43,7 +43,7 @@ export default function Orders() {
       <div className="no-scrollbar -mx-4 mb-4 flex gap-1 overflow-x-auto px-4 md:mx-0 md:px-0">
         {tabs.map((t) => {
           const n = t ? orders.filter((o) => o.status === t).length : orders.length
-          return <button key={t || 'all'} onClick={() => setParam('status', t)} className={cn('shrink-0 border px-3 py-2 text-xs font-semibold whitespace-nowrap', status === t ? 'border-ink bg-ink text-paper' : 'border-line bg-paper hover:border-ink')}>{t ? STATUS_META[t].short : 'All'} <span className="opacity-60">({n})</span></button>
+          return <button key={t || 'all'} onClick={() => setParam('status', t)} className={cn('shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap', status === t ? 'border-ink bg-ink text-paper' : 'border-line bg-paper hover:border-ink')}>{t ? STATUS_META[t].short : 'All'} <span className="opacity-60">({n})</span></button>
         })}
       </div>
       <div className="mb-4 grid gap-2 sm:grid-cols-[1fr_180px_160px]">

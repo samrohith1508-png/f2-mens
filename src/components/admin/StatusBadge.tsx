@@ -23,8 +23,8 @@ export function LogBadge({ status }: { status: MessageLogStatus }) {
 
 export function Panel({ title, action, children, className }: { title?: string; action?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <section className={cn('border border-line bg-paper', className)}>
-      {title && <header className="flex items-center justify-between border-b border-line px-5 py-3.5"><h2 className="text-xs font-bold tracking-[0.18em] uppercase">{title}</h2>{action}</header>}
+    <section className={cn('min-w-0 overflow-hidden rounded-xl border border-line bg-paper shadow-[0_1px_3px_rgba(0,0,0,0.05)]', className)}>
+      {title && <header className="flex items-center justify-between gap-3 border-b border-line px-5 py-3.5"><h2 className="text-[15px] font-bold">{title}</h2>{action}</header>}
       {children}
     </section>
   )
