@@ -1,3 +1,4 @@
+import { PAYMENT_STATUS_LABELS, paymentStatusClass } from '../../services/payment'
 import { Search, Download } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
@@ -62,7 +63,7 @@ export default function Orders() {
                   <td className="px-3">{o.customer.name}<p className="text-[11px] text-muted">{formatMobile(o.customer.mobile)} · {o.address.city}</p></td>
                   <td className="px-3 text-xs">{o.pricing.itemCount} item{o.pricing.itemCount > 1 && 's'}<p className="max-w-48 truncate text-[11px] text-muted">{o.items.map((i) => i.name).join(', ')}</p></td>
                   <td className="px-3 font-semibold">{formatINR(o.pricing.total)}</td>
-                  <td className="px-3 text-xs">{PAYMENT_LABELS[o.paymentMethod]}<p className={cn('text-[10px] font-bold uppercase', o.paymentStatus === 'paid' ? 'text-success' : 'text-orange-700')}>{o.paymentStatus}</p></td>
+                  <td className="px-3 text-xs">{PAYMENT_LABELS[o.paymentMethod]}<p className={cn('text-[10px] font-bold uppercase', paymentStatusClass(o.paymentStatus))}>{PAYMENT_STATUS_LABELS[o.paymentStatus]}</p></td>
                   <td className="px-3"><StatusBadge status={o.status} short /></td>
                   <td className="px-4 text-right"><Link to={`/admin/orders/${o.id}`} className="text-xs font-semibold text-gold-dark hover:underline">Manage</Link></td>
                 </tr>

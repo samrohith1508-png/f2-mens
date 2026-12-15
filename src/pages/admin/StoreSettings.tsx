@@ -1,3 +1,4 @@
+import { isValidUpiId } from '../../services/payment'
 import { useState } from 'react'
 import { Panel } from '../../components/admin/StatusBadge'
 import { DemoNotice, Field, Modal } from '../../components/ui/Primitives'
@@ -42,6 +43,11 @@ export default function StoreSettings() {
           <Field label="Pincode"><input value={s.pincode} onChange={(e) => set('pincode', e.target.value.replace(/\D/g, '').slice(0, 6))} className="input" /></Field>
           <Field label="Store hours"><input value={s.hours} onChange={(e) => set('hours', e.target.value)} className="input" /></Field>
           <Field label="Google Maps link" className="sm:col-span-2"><input value={s.mapsUrl} onChange={(e) => set('mapsUrl', e.target.value)} placeholder="https://maps.app.goo.gl/…" className="input" /></Field>
+        </div></Panel>
+        <Panel title="Payments (UPI QR)"><div className="grid gap-4 p-5 sm:grid-cols-2">
+          <Field label="Store UPI ID" hint={s.upiId && !isValidUpiId(s.upiId) ? 'This doesn’t look like a UPI ID (name@bank).' : 'Shown as a QR at checkout. Leave empty to show a demo QR.'}><input value={s.upiId} onChange={(e) => set('upiId', e.target.value.trim())} placeholder="yourname@okaxis" className="input" /></Field>
+          <Field label="Name shown in UPI app"><input value={s.upiName} onChange={(e) => set('upiName', e.target.value)} className="input" /></Field>
+          <p className="text-xs text-muted sm:col-span-2">Customers scan the QR, pay in their UPI app and tick “I have paid”. The order then shows “Paid · verify” in Orders. Check your UPI app and mark it paid. Nothing is verified automatically.</p>
         </div></Panel>
         <Panel title="Social media"><div className="grid gap-4 p-5 sm:grid-cols-3">
           <Field label="Instagram"><input value={s.instagramUrl} onChange={(e) => set('instagramUrl', e.target.value)} placeholder="https://instagram.com/…" className="input" /></Field>

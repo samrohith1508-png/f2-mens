@@ -40,6 +40,9 @@ export interface CreateOrderInput {
   paymentMethod: PaymentMethod
   whatsappConsent: boolean
   userId?: string
+  /** Customer says they paid by UPI QR. Only marks the payment for manual verification. */
+  upiPaidClaim?: boolean
+  upiReference?: string
 }
 
 export class OrderValidationError extends Error {
@@ -88,7 +91,8 @@ export function createOrder(input: CreateOrderInput): Order {
     })),
     pricing: cleanPricing,
     paymentMethod: input.paymentMethod,
-    paymentStatus: 'pending',
+    paymentStatus: input.paymentMethod === 'upi' && input.upiPaidClaim ? 'verification_pending' : 'pending',
+    upiReference: input.paymentMethod === 'upi' && input.upiPaidClaim ? input.upiReference?.trim() || undefined : undefined,
     status: 'awaiting_confirmation',
     history: [{ status: 'awaiting_confirmation', at: now, note: 'Order saved. Customer sent the order to F2 MENS on WhatsApp.' }],
     channel: 'whatsapp',

@@ -159,8 +159,16 @@ export default function OrderDetail() {
             <div className="space-y-3 p-5 text-sm">
               <p>{PAYMENT_LABELS[order.paymentMethod]}</p>
               <select value={order.paymentStatus} onChange={(e) => { setPaymentStatus(order.id, e.target.value as Order['paymentStatus']); toast.show('Payment status updated') }} className="input py-2 print:hidden" aria-label="Payment status">
-                <option value="pending">Pending</option><option value="paid">Paid</option><option value="refunded">Refunded</option>
+                <option value="pending">Pending</option><option value="verification_pending">Customer paid by UPI · verify</option><option value="paid">Paid</option><option value="refunded">Refunded</option>
               </select>
+              {order.paymentStatus === 'verification_pending' && (
+                <div className="rounded-lg border border-gold/50 bg-gold-soft/50 p-3 text-xs">
+                  <p className="font-semibold">Customer says they paid {formatINR(order.pricing.total)} by UPI QR.</p>
+                  {order.upiReference && <p className="mt-1">UPI ref: <span className="font-mono font-bold">{order.upiReference}</span></p>}
+                  <p className="mt-1 text-muted">Check your UPI app for this amount, then mark it paid.</p>
+                  <button onClick={() => { setPaymentStatus(order.id, 'paid'); toast.show('Payment marked as paid') }} className="btn-gold mt-2 px-4 py-2 text-xs">Mark as paid</button>
+                </div>
+              )}
               <DemoNotice>Mark as paid only after you’ve received the money (cash / UPI / gateway).</DemoNotice>
             </div>
           </Panel>

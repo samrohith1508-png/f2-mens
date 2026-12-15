@@ -19,10 +19,11 @@ import type { Size } from '../types'
 import { cn, discountPercent, formatDate, formatINR } from '../utils/format'
 import { isValidPincode } from '../utils/validation'
 
-function Gallery({ images, name }: { images: string[]; name: string }) {
-  const [i, setI] = useState(0)
+function Gallery({ images, name, index, onIndex }: { images: string[]; name: string; index: number; onIndex: (i: number) => void }) {
+  const i = Math.min(index, images.length - 1)
+  const setI = onIndex
   const [touchX, setTouchX] = useState<number | null>(null)
-  const go = (d: number) => setI((x) => (x + d + images.length) % images.length)
+  const go = (d: number) => setI((i + d + images.length) % images.length)
   return (
     <div className="flex flex-col-reverse gap-3 md:flex-row">
       <div className="no-scrollbar hidden gap-2.5 md:flex md:w-16 md:flex-col">
@@ -70,6 +71,12 @@ function deliveryDay(days: number) {
   return d.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })
 }
 
+/** Which gallery photo belongs to a colour: its assigned photo, else one per colour in order. */
+function colourImageIndex(images: string[], c: { image?: string }, idx: number) {
+  const assigned = c.image ? images.indexOf(c.image) : -1
+  return assigned >= 0 ? assigned : idx % Math.max(1, images.length)
+}
+
 const LIGHT_HEX = ['#FFFFFF', '#F3EAD7', '#D8C8A8', '#A8BCD6', '#9CC3E6', '#EFE5D1']
 
 function ProductDetailView({ id }: { id?: string }) {
@@ -82,6 +89,7 @@ function ProductDetailView({ id }: { id?: string }) {
   const wa = useWhatsAppSettings()
   const [size, setSize] = useState<Size | null>(null)
   const [colour, setColour] = useState<string | null>(() => (product && product.colours.length === 1 ? product.colours[0]!.name : null))
+  const [imgIndex, setImgIndex] = useState(0)
   const [qty, setQty] = useState(1)
   const [errors, setErrors] = useState<{ size?: string; colour?: string }>({})
   const [guide, setGuide] = useState(false)
@@ -148,7 +156,7 @@ function ProductDetailView({ id }: { id?: string }) {
         <div className="mt-4 grid gap-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_300px] xl:gap-8">
           {/* Gallery */}
           <div className="lg:sticky lg:top-28 lg:self-start">
-            <Gallery images={product.images} name={product.name} />
+            <Gallery images={product.images} name={product.name} index={imgIndex} onIndex={setImgIndex} />
           </div>
 
           {/* Info */}
@@ -210,10 +218,10 @@ function ProductDetailView({ id }: { id?: string }) {
               <p className="text-sm">Colour: <b>{colour ?? 'Select'}</b></p>
               <div className="mt-2 flex flex-wrap gap-2.5">
                 {product.colours.map((c, idx) => (
-                  <button key={c.name} type="button" onClick={() => { setColour(c.name); setErrors((e) => ({ ...e, colour: undefined })) }} aria-pressed={colour === c.name} aria-label={c.name} title={c.name}
+                  <button key={c.name} type="button" onClick={() => { setColour(c.name); setImgIndex(colourImageIndex(product.images, c, idx)); setErrors((e) => ({ ...e, colour: undefined })) }} aria-pressed={colour === c.name} aria-label={c.name} title={c.name}
                     className={cn('w-[84px] overflow-hidden rounded-lg border text-left transition-all', colour === c.name ? 'border-ink ring-1 ring-ink' : 'border-line hover:border-muted')}>
                     <span className="relative block aspect-square bg-mist">
-                      <ProductImage src={product.images[idx % product.images.length]} alt="" width={180} className="absolute inset-0" />
+                      <ProductImage src={product.images[colourImageIndex(product.images, c, idx)]} alt="" width={180} className="absolute inset-0" />
                       <span className="absolute right-1.5 bottom-1.5 flex size-5 items-center justify-center rounded-full border-2 border-paper shadow" style={{ background: c.hex }}>
                         {colour === c.name && <Check className={cn('size-3', LIGHT_HEX.includes(c.hex.toUpperCase()) ? 'text-ink' : 'text-paper')} />}
                       </span>

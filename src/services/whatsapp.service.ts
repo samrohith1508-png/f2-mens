@@ -102,6 +102,7 @@ export function buildOrderMessage(o: Order): string {
     `TOTAL: ${formatINR(o.pricing.total)}`,
     '',
     `Payment Method: ${PAYMENT_LABELS[o.paymentMethod]}`,
+    ...(o.paymentStatus === 'verification_pending' ? [`Payment: Paid via UPI QR, please verify${o.upiReference ? ` (UPI Ref: ${o.upiReference})` : ''}`] : []),
     '',
     'Please confirm my order and share the estimated delivery date.',
     'Thank you!',

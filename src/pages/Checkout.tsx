@@ -6,7 +6,8 @@ import { WhatsAppIcon } from '../components/ui/Icons'
 import { DemoNotice, EmptyState, Field, Modal } from '../components/ui/Primitives'
 import { ProductImage } from '../components/ui/ProductImage'
 import { useToast } from '../context/ToastContext'
-import { useCart, useCurrentUser, useWhatsAppSettings } from '../hooks/useStore'
+import { useCart, useCurrentUser, useStoreSettings, useWhatsAppSettings } from '../hooks/useStore'
+import { UpiQrPanel } from '../components/product/UpiQrPanel'
 import { saveAddress } from '../services/auth.service'
 import { clearCart } from '../services/cart.service'
 import { createOrder, OrderValidationError, PAYMENT_LABELS } from '../services/order.service'
@@ -29,7 +30,7 @@ const STEPS: { n: Step; label: string; Icon: typeof User }[] = [
 
 const PAYMENTS: { id: PaymentMethod; title: string; text: string; Icon: typeof Banknote }[] = [
   { id: 'cod', title: 'Cash on Delivery', text: 'Pay in cash or UPI when your order arrives.', Icon: Banknote },
-  { id: 'upi', title: 'UPI', text: 'Our team shares a UPI payment request on WhatsApp after confirming stock.', Icon: Smartphone },
+  { id: 'upi', title: 'UPI', text: 'Scan a QR with GPay, PhonePe or Paytm and pay now.', Icon: Smartphone },
   { id: 'online', title: 'Online payment gateway', text: 'Cards / net banking via a secure payment link shared after confirmation.', Icon: CreditCard },
 ]
 
@@ -106,6 +107,9 @@ export default function Checkout() {
   const [aErr, setAErr] = useState<Errors<Address>>({})
   const [submitting, setSubmitting] = useState(false)
   const [addrModal, setAddrModal] = useState(false)
+  const [upiPaid, setUpiPaid] = useState(false)
+  const [upiRef, setUpiRef] = useState('')
+  const settings = useStoreSettings()
   const [formError, setFormError] = useState('')
 
   useEffect(() => {
@@ -138,7 +142,7 @@ export default function Checkout() {
     setSubmitting(true)
     try {
       // 5–8: calculate total, generate ID, save order, status = Awaiting WhatsApp Confirmation.
-      const order = createOrder({ customer, address, cart: items, couponCode: coupon, paymentMethod: payment, whatsappConsent: consent, userId: user?.id })
+      const order = createOrder({ customer, address, cart: items, couponCode: coupon, paymentMethod: payment, whatsappConsent: consent, userId: user?.id, upiPaidClaim: upiPaid, upiReference: upiRef })
       logOrderRequest(order)
       if (user && saveAddr) saveAddress(user.id, { ...address, label: 'Home' })
       // 9–10: build the message and open WhatsApp synchronously (inside the click) so pop-up blockers allow it.
@@ -266,7 +270,8 @@ export default function Checkout() {
                   </label>
                 ))}
               </div>
-              <DemoNotice className="mt-4">No payment is collected on this website and no card details are requested. Payment is arranged with F2 MENS after they confirm your order on WhatsApp. A live payment gateway (e.g. Razorpay) can be connected later.</DemoNotice>
+              {payment === 'upi' && <UpiQrPanel amount={breakdown.total} upiId={settings.upiId} upiName={settings.upiName || settings.storeName} paid={upiPaid} onPaid={setUpiPaid} reference={upiRef} onReference={setUpiRef} />}
+              <DemoNotice className="mt-4">No card details are requested and this website never takes money itself. UPI payments go straight from your UPI app to F2 MENS, and F2 MENS confirms them on WhatsApp. A payment gateway (e.g. Razorpay) can be connected later.</DemoNotice>
 
               <label className="mt-5 flex items-start gap-2.5 text-sm">
                 <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 size-4 accent-gold-dark" />

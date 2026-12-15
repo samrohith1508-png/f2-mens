@@ -24,6 +24,8 @@ export interface Category {
 export interface ProductColour {
   name: string
   hex: string
+  /** Photo (one of the product's images) shown when this colour is picked. */
+  image?: string
 }
 
 export interface Review {
@@ -95,7 +97,7 @@ export interface PriceBreakdown {
 
 // ---------- Orders ----------
 export type PaymentMethod = 'cod' | 'upi' | 'online'
-export type PaymentStatus = 'pending' | 'paid' | 'refunded'
+export type PaymentStatus = 'pending' | 'verification_pending' | 'paid' | 'refunded'
 
 export type OrderStatus =
   | 'awaiting_confirmation'
@@ -151,6 +153,8 @@ export interface Order {
   pricing: PriceBreakdown
   paymentMethod: PaymentMethod
   paymentStatus: PaymentStatus
+  /** UPI transaction reference the customer typed after paying by QR (unverified). */
+  upiReference?: string
   status: OrderStatus
   history: OrderEvent[]
   channel: 'whatsapp'
@@ -225,4 +229,8 @@ export interface StoreSettings {
   freeDeliveryThreshold: number
   deliveryCharge: number
   announcement: string
+  /** Store UPI ID (VPA) for QR payments, e.g. name@bank. Empty = demo QR only. */
+  upiId: string
+  /** Name shown in the customer's UPI app. */
+  upiName: string
 }

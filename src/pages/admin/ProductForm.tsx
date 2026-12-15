@@ -142,6 +142,10 @@ export default function ProductForm() {
               <div key={i} className="flex items-center gap-2">
                 <input type="color" value={c.hex} onChange={(e) => set('colours', p.colours.map((x, j) => (j === i ? { ...x, hex: e.target.value } : x)))} className="h-11 w-12 cursor-pointer border border-line bg-paper p-1" aria-label="Colour swatch" />
                 <input value={c.name} onChange={(e) => set('colours', p.colours.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))} placeholder="Colour name" className="input" />
+                <select value={c.image ?? ''} onChange={(e) => set('colours', p.colours.map((x, j) => (j === i ? { ...x, image: e.target.value || undefined } : x)))} className="input w-32 shrink-0" aria-label={`Photo for ${c.name || 'colour'}`}>
+                  <option value="">Auto photo</option>
+                  {p.images.filter(Boolean).map((im, k) => <option key={im + k} value={im}>Photo {k + 1}</option>)}
+                </select>
                 <button type="button" onClick={() => set('colours', p.colours.filter((_, j) => j !== i))} className="p-2 text-muted hover:text-danger" aria-label="Remove colour"><Trash2 className="size-4" /></button>
               </div>
             ))}

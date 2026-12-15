@@ -1,3 +1,4 @@
+import { PAYMENT_STATUS_LABELS, paymentStatusClass } from '../services/payment'
 import { PackageSearch, Search, MapPin, CreditCard } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
@@ -101,7 +102,7 @@ export default function TrackOrder() {
               <div className="border border-line p-5 text-sm">
                 <p className="label flex items-center gap-2"><CreditCard className="size-4" /> Payment</p>
                 <p>{PAYMENT_LABELS[order.paymentMethod]}</p>
-                <p className={cn('mt-1 text-xs font-bold tracking-wider uppercase', order.paymentStatus === 'paid' ? 'text-success' : order.paymentStatus === 'refunded' ? 'text-sky-700' : 'text-orange-700')}>{order.paymentStatus}</p>
+                <p className={cn('mt-1 text-xs font-bold tracking-wider uppercase', paymentStatusClass(order.paymentStatus))}>{order.paymentStatus === 'verification_pending' ? 'Paid · pending verification' : PAYMENT_STATUS_LABELS[order.paymentStatus]}</p>
               </div>
               {wa.businessNumber && (
                 <a href={waLink(wa.businessNumber, `Hello F2 MENS! I have a question about my order ${order.id}.`)} target="_blank" rel="noreferrer" className="btn-whatsapp w-full"><WhatsAppIcon className="size-4" /> Need help? Chat with us</a>

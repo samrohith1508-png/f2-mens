@@ -25,6 +25,8 @@ export const DEFAULT_STORE_SETTINGS: StoreSettings = {
   freeDeliveryThreshold: 999,
   deliveryCharge: 79,
   announcement: 'Free delivery on orders above ₹999 · Order on WhatsApp in one tap · Use code F2WELCOME for 10% off',
+  upiId: '',
+  upiName: 'F2 MENS',
 }
 
 export const PLACEHOLDER = {
